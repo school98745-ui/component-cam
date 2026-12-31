@@ -127,5 +127,13 @@ class Reader:
         return tell(ways), votes >= NEED and both
 
 
+def once(image, box):
+    """อ่านจากรูปเดียว (รูปนิ่ง) คืนสีเรียงกัน เช่น "น้ำตาล ดำ แดง ทอง" เฉพาะตอนภาพเดิมกับภาพที่แก้แสงแล้วอ่านได้ค่าเดียวกัน ไม่อย่างนั้นคืนคำว่าง"""
+    if model is None:
+        return ""
+    first, second = ohm.from_camera(read(image, box)), ohm.from_camera(read(*fix_light(image, box)))
+    return ohm.thai(first[0][0]) if len(first) == len(second) == 1 and first[0][1] == second[0][1] else ""
+
+
 def tell(ways):
     return " หรือ ".join(f"{ohm.show(o)} ±{p:g}% ({ohm.thai(c)})" for c, o, p in ways)

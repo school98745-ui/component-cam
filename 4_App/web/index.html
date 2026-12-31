@@ -55,9 +55,21 @@ li b { display:block; } li span { color:var(--soft); font-size:14px; }
 #chat { display:flex; gap:8px; }
 #chat input { flex:1; min-width:0; font-size:16px; min-height:44px; border-radius:12px; border:1px solid var(--line); background:#0f3236; color:var(--text); padding:9px 12px; }
 #chat input:focus-visible { outline:3px solid var(--sure); outline-offset:2px; }
+#rows { display:grid; gap:10px; margin-top:10px; }
+#rows h3 { font-size:15px; margin:6px 0 0; }
+.row { border-left:5px solid var(--line); background:#0f3236; border-radius:8px; padding:9px 10px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:center; }
+.row.ask { border-color:var(--warn); } .row.done { border-color:var(--sure); } .row.on { outline:2px solid var(--text); }
+.row b, .row small, .row .pick, .row .guess { grid-column:1 / -1; } .row small { color:var(--soft); font-size:14px; } .row small:empty { display:none; }
+.row select { width:100%; max-width:none; min-width:0; }
+.row input { width:100%; min-width:0; font-size:16px; min-height:44px; border-radius:12px; border:1px solid var(--line); background:#0b2b2e; color:var(--text); padding:9px 10px; }
+.row input:focus-visible { outline:3px solid var(--sure); outline-offset:1px; }
+#sheetSum { margin:0; line-height:1.6; }
+#checkAll { width:100%; }
 button:disabled { opacity:.55; cursor:default; }
 [hidden] { display:none !important; }
-@media (max-width:820px) { main { grid-template-columns:minmax(0,1fr); } }
+.filling main > .card { position:sticky; top:8px; z-index:2; }
+@media (max-width:820px) { main { grid-template-columns:minmax(0,1fr); }
+  .filling .stage { min-height:0; } .filling .stage img { max-height:36dvh; } .filling main > .card { padding:8px; } .row, .row input, .row select { scroll-margin-top:calc(36dvh + 130px); } .filling #sizeBox, .filling #mode { display:none; } }
 </style>
 </head>
 <body>
@@ -75,10 +87,17 @@ button:disabled { opacity:.55; cursor:default; }
       <select id="mode" aria-label="เลือกโหมด"><option value="hand">กรอบตามมือ</option><option value="middle">กรอบกลางจอ</option><option value="all">ดูทั้งภาพ</option></select>
       <label class="size" id="sizeBox">ขนาดกรอบ <input type="range" id="size" min="30" max="100" step="5" value="60"> <span id="sizeText">60%</span></label>
       <select id="cams" aria-label="เลือกกล้อง" hidden></select>
+      <button id="freeze" hidden>หยุดภาพแล้วกรอกค่า</button>
       <label class="file">เลือกรูป<input type="file" id="file" accept="image/*"></label>
     </div>
   </section>
-  <aside class="side"><div class="card">
+  <aside class="side"><div class="card" id="sheet" hidden>
+    <h2>ของแต่ละชิ้น</h2>
+    <p id="sheetSum" role="status"></p>
+    <div id="rows"></div>
+    <button class="main" id="checkAll">ยืนยันทั้งหมด</button>
+  </div>
+  <div class="card">
     <h2>ที่เห็นตอนนี้</h2>
     <ul id="list"></ul>
     <p id="ohm" hidden></p>
@@ -177,9 +196,9 @@ function cutImage(source, x, y, sw, sh, width = SEND_WIDTH) {
   c.getContext("2d").drawImage(source, x, y, sw, sh, 0, 0, c.width, c.height);
   return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.9));
 }
-async function ask(source, w, h, camera, aim, many) {      // aim = กรอบเล็ง [x, y, ด้าน] ส่งเฉพาะในกรอบที่ซูมแล้ว
+async function ask(source, w, h, camera, aim, many, fill) {      // aim = กรอบเล็ง [x, y, ด้าน] ส่งเฉพาะในกรอบที่ซูมแล้ว
   const crop = aim && zoomed(aim, w, h), blob = await (aim ? cutImage(source, crop[0], crop[1], crop[2], crop[2]) : cutImage(source, 0, 0, w, h, many ? 1920 : SEND_WIDTH));
-  const r = await fetch("/detect", { method: "POST", headers: { "X-Camera": "1", ...(camera ? { "X-Live": camera } : {}), ...(many ? { "X-Many": "1" } : {}), ...(aim ? { "X-Close": "1", "X-Widest": crop[2] >= Math.min(w, h) - 1 || zoom >= ZOOM_MAX ? "1" : "0",
+  const r = await fetch("/detect", { method: "POST", headers: { "X-Camera": "1", ...(camera ? { "X-Live": camera } : {}), ...(many ? { "X-Many": "1" } : {}), ...(fill ? { "X-Fill": "1" } : {}), ...(aim ? { "X-Close": "1", "X-Widest": crop[2] >= Math.min(w, h) - 1 || zoom >= ZOOM_MAX ? "1" : "0",
     "X-Zoom": [(crop[0] - aim[0]) / aim[2], (crop[1] - aim[1]) / aim[2], crop[2] / aim[2]].map(v => v.toFixed(4)).join() } : {}) }, body: blob });
   const data = await r.json();
   if (!r.ok) throw new Error(data.error || "AI ตอบไม่ได้");
@@ -206,8 +225,8 @@ function show(parts, w, h, aim) {
   for (const p of parts) {
     const x = x0 + p.box[0] * w * k, y = y0 + p.box[1] * h * k;
     const [color, label] = LOOK[p.state];
-    const text = label || p.thai + " " + Math.round(p.conf * 100) + "%";
-    g.strokeStyle = g.fillStyle = color;
+    const text = p.tag || label || p.thai + " " + Math.round(p.conf * 100) + "%";
+    g.strokeStyle = g.fillStyle = p.on ? "#ffffff" : color; g.lineWidth = p.on ? 6 : 3;
     g.strokeRect(x, y, (p.box[2] - p.box[0]) * w * k, (p.box[3] - p.box[1]) * h * k);
     const tw = g.measureText(text).width + 12, tx = Math.max(0, Math.min(x, box.width - tw)), ty = Math.max(0, y - 25);
     g.fillRect(tx, ty, tw, 25); g.fillStyle = "#06201f"; g.fillText(text, tx + 6, ty + 18);
@@ -286,13 +305,12 @@ function askPart() {
   asked.push(topic); last = ""; const box = say(text);
   if (topic === "unsure") pickKind(box); else if (topic === "Resistor") pickColor(box);
 }
-function askOne(parts) { newPart(); if (parts.length === 1) { heldFrom = Date.now() - ASK_WAIT - 1; askPart(); } }      // ภาพนิ่งมีชิ้นเดียว ถามได้เลย
 function clear() { show([], 1, 1); showOhm("", false); times = []; $("speed").textContent = ""; }
 
 function stop() {
   round++;
   if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null; video.hidden = true; $("cams").hidden = true; $("start").textContent = "เปิดกล้อง";
+  stream = null; video.hidden = true; liveAgain(); $("freeze").hidden = true; closeSheet(); $("cams").hidden = true; $("start").textContent = "เปิดกล้อง";
   clear();
 }
 
@@ -317,7 +335,7 @@ async function loop(id) {
       const w = video.videoWidth, h = video.videoHeight, aim = findAim(video, w, h);
       const data = aim ? await ask(video, w, h, camera, aim) : await ask(video, w, h, null, null, true);      // ดูทั้งภาพ: โปรแกรมขยายดูทีละชิ้นเอง
       if (id !== round) return;
-      show(data.parts, w, h, aim); showOhm(data.ohm, data.ohm_sure); askPart(); moreLight(aim ? data.problem : "", data.light);
+      show(data.parts, w, h, aim); showOhm(data.ohm, data.ohm_sure); if (aim) askPart(); moreLight(aim ? data.problem : "", data.light);
       times.push(performance.now()); times = times.slice(-15);
       const fps = times.length > 2 ? (times.length - 1) * 1000 / (times.at(-1) - times[0]) : 0;
       $("speed").textContent = `AI ใช้ ${data.ms} ms ต่อภาพ` + (fps ? ` · ราว ${fps.toFixed(1)} ภาพต่อวินาที` : "");
@@ -348,6 +366,7 @@ async function start(deviceId) {
     $("cams").replaceChildren(...cams.map((d, i) => new Option(d.label || "กล้อง " + (i + 1), d.deviceId)));
     $("cams").value = stream.getVideoTracks()[0].getSettings().deviceId || "";
     $("cams").hidden = cams.length < 2;
+    $("freeze").hidden = $("mode").value !== "all";
     loop(id);
   } catch (e) {
     if (id !== round) return;
@@ -450,8 +469,132 @@ $("chat").onsubmit = async e => {
 };
 $("mode").onchange = () => {
   $("sizeBox").hidden = $("mode").value === "all"; aimAt = spot = null; zoom = 1;
+  if (stream) { liveAgain(); closeSheet(); } $("freeze").hidden = !stream || $("mode").value !== "all";
   if (stream) loop(++round);       // เริ่มตัวตรวจใหม่ ไม่เอาผลของโหมดเก่ามาปน
 };
+// ของหลายชิ้น: ทุกชิ้นมีเลข ตรงกับเลขบนรูป แล้วกรอกค่าทีเดียว
+// แบบเดียวกับหน้าตรวจบิลที่สแกน: แตะช่องแล้วกรอบในรูปสว่าง แตะกรอบแล้วไปที่ช่อง เตือนเฉพาะตัวที่ยังไม่รู้
+const NONE = "none", OTHER = "other", NAMED = { Resistor: ["สีเรียงกันหรือค่าที่วัดได้", "น้ำตาล ดำ แดง ทอง"] };
+// รหัสสั้นแบบผังวงจร ป้ายจะได้ไม่บังของในรูป  ของอย่างอื่นใช้ X
+const CODE = { Resistor: "R", "Capacitor-10mf": "C", "Low-Voltage-Ceramic-Capacitor": "C", "Film-Capacitor": "C", Diode: "D", "Zener-Diode": "D", "Bridge-Rectifier": "D", "BJT-Transistor": "Q", MOSFET: "Q", IGBT: "Q",
+  "IC-Chip": "IC", "Taper-Potentiometer": "VR", "Trimmer-Potentiometer": "VR", "LED-Light": "LED", "": "?" };
+const codeOf = p => CODE[p.name] || "X", tagOf = p => codeOf(p) + p.no;
+let sheet = null, foundBefore = {};      // sheet = { parts, w, h }
+const shortName = n => (thai[n] || n).replace(/ \(.*\)/, "");
+const needs = p => p.name && p.name !== NONE && p.name !== OTHER && (NAMED[p.name] || asks[p.name]);      // ชนิดนี้ต้องกรอกอะไร
+function closeSheet() { sheet = null; document.body.classList.remove("filling"); $("sheet").hidden = true; }
+function numberOf(p) {      // เลขของชิ้นนี้ในรหัสเดียวกัน ให้แล้วไม่เปลี่ยน
+  const same = sheet.parts.filter(q => q !== p && codeOf(q) === codeOf(p)).map(q => q.no);
+  let n = 1; while (same.includes(n)) n++; return n;
+}
+function redraw() {
+  if (!sheet) return;
+  found = { ...foundBefore };
+  for (const p of sheet.parts) p.tag = tagOf(p);
+  show(sheet.parts.filter(p => p.name !== NONE), sheet.w, sheet.h);
+}
+function summary() {
+  const use = sheet.parts.filter(p => p.name !== NONE), who = use.filter(p => !p.name).length, value = use.filter(p => needs(p) && !p.ok).length;
+  $("sheetSum").textContent = !use.length ? "ไม่เจออุปกรณ์ ลองถ่ายให้ใกล้ขึ้น หรือแตะที่ของในรูปเพื่อเพิ่มเอง" : who || value
+    ? `เจอ ${use.length} ชิ้น` + (who ? ` ผมไม่รู้ว่าคืออะไร ${who} ชิ้น` : "") + (value ? ` ยังไม่รู้ค่า ${value} ชิ้น` : "") + " ช่วยดูช่องสีส้ม ตัวไหนไม่รู้เว้นว่างได้ ถ้าผมมองข้ามตัวไหน แตะที่ตัวนั้นในรูป"
+    : `ครบแล้วทั้ง ${use.length} ชิ้น`;
+}
+function fillSheet(parts, w, h) {
+  foundBefore = { ...found }; sheet = { parts, w, h };
+  parts.sort((a, b) => a.box[0] + a.box[2] - b.box[0] - b.box[2]);      // นับจากซ้ายไปขวา
+  for (const p of parts) { p.text = ""; p.note = ""; p.ok = false; if (p.state !== "sure") p.name = ""; p.no = 0; }
+  for (const p of parts) p.no = numberOf(p);
+  document.body.classList.add("filling"); $("sheet").hidden = false; $("checkAll").hidden = !parts.length; drawRows(); redraw();
+}
+function light1(p) { for (const q of sheet.parts) q.on = q === p; redraw(); document.querySelectorAll(".row").forEach(r => r.classList.toggle("on", r.thing === p)); }
+function drawRows() {
+  const groups = new Map(), rank = p => !p.name ? 0 : p.name === NONE ? 3 : needs(p) ? 1 : 2;      // ตัวที่ไม่รู้ขึ้นก่อน ตามด้วยตัวที่ต้องกรอกค่า
+  for (const p of [...sheet.parts].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name) || a.no - b.no)) groups.set(p.name, [...(groups.get(p.name) || []), p]);
+  $("rows").replaceChildren(...[...groups].flatMap(([name, list]) => {
+    const h = document.createElement("h3"), full = Object.keys(CODE).filter(n => shortName(n) === shortName(name)).length > 1;
+    h.textContent = name === NONE ? "ไม่ใช่อุปกรณ์" : name === OTHER ? "อื่นๆ" : name ? `${full ? thai[name] : shortName(name)} ${list.length} ตัว` : "ตัวนี้คืออะไร ช่วยเลือกให้หน่อย";
+    return [h, ...list.map(drawRow)];
+  }));
+  summary();
+}
+function drawRow(p) {
+  const row = document.createElement("div"), title = document.createElement("b"), kind = document.createElement("select"), note = document.createElement("small"), need = needs(p);
+  row.className = "row " + (!p.name || need && !p.ok ? "ask" : "done"); row.thing = p;
+  title.textContent = p.name === NONE ? "ตัดออกแล้ว" : p.name ? tagOf(p) + "  " + (p.name === OTHER ? "อื่นๆ" : shortName(p.name)) : tagOf(p) + "  ไม่มั่นใจ";
+  kind.setAttribute("aria-label", title.textContent + " คืออะไร");
+  kind.append(new Option("เลือกว่าคืออะไร", ""), ...[...new Set([...(p.name && p.name !== NONE && p.name !== OTHER ? [p.name] : []), ...KINDS])].map(n => new Option(thai[n] || n, n)), new Option("อื่นๆ", OTHER), new Option("ไม่ใช่อุปกรณ์", NONE));
+  kind.value = p.name; kind.onfocus = () => light1(p);
+  kind.onchange = () => { p.name = kind.value; p.state = p.name && p.name !== OTHER ? "sure" : "unsure"; p.thai = thai[p.name] || "อื่นๆ"; p.no = 0; p.no = numberOf(p); p.text = p.note = ""; p.ok = false; drawRows(); light1(p);
+    const next = [...document.querySelectorAll(".row")].find(r => r.thing === p); (next.querySelector("input") || next.querySelector("select")).focus(); };
+  row.append(title, kind);
+  if (need) {
+    const input = document.createElement("input"); input.maxLength = 60; input.value = p.text; input.autocomplete = "off";
+    input.placeholder = "เช่น " + need[1]; input.setAttribute("aria-label", need[0] + "ของ" + title.textContent);
+    input.onfocus = () => { light1(p); helpRow(row, input, p); };
+    input.oninput = () => { p.text = input.value; p.ok = false; p.note = ""; note.textContent = ""; row.className = "row ask on"; helpRow(row, input, p); summary(); };
+    input.onkeydown = e => { if (e.key === "Enter") { const all = [...document.querySelectorAll("#rows input")], next = all[all.indexOf(input) + 1]; next ? next.focus() : $("checkAll").click(); } };
+    row.append(input);
+  }
+  note.textContent = p.note; row.append(note);
+  if (p.read && p.name === "Resistor" && !p.text) {      // อ่านจากรูปเดียวยังผิดราว 1 ใน 8 จึงให้คนเทียบก่อน ไม่เติมเอง
+    const b = document.createElement("button"); b.type = "button"; b.className = "guess"; b.textContent = `ผมเห็นเป็น ${p.read} ถ้าตรงกับตัวจริง แตะเพื่อใส่`;
+    b.onclick = () => { p.text = p.read; drawRows(); }; row.append(b);
+  }
+  return row;
+}
+// ตัวช่วยใต้ช่องที่กำลังกรอก: ปุ่มสีของ R และใส่ค่าเดียวกันให้ตัวที่เหลือ
+function helpRow(row, input, p) {
+  const same = sheet.parts.filter(q => q !== p && q.name === p.name && !q.text), items = [];
+  if (p.name === "Resistor") {
+    for (const [c, paint] of Object.entries(PAINT)) items.push([c, () => { input.value = (input.value.trim() + " " + c).trim(); input.oninput(); }, paint]);
+    items.push(["ลบสีล่าสุด", () => { input.value = input.value.trim().split(/\s+/).slice(0, -1).join(" "); input.oninput(); }]);
+  }
+  if (p.text.trim() && same.length) items.push([`ใส่ให้${shortName(p.name)}ที่ยังว่างอีก ${same.length} ตัว`, () => { for (const q of same) q.text = p.text; drawRows(); }]);
+  document.querySelectorAll("#rows .pick").forEach(b => b.remove());
+  if (items.length) pick(row, items);
+}
+$("checkAll").onclick = async () => {
+  if (!sheet) return;
+  const mine = sheet, rows = mine.parts.filter(p => needs(p) && p.text.trim());
+  $("checkAll").disabled = true;
+  try {
+    const r = rows.length ? await fetch("/values", { method: "POST", headers: { "X-Camera": "1" }, body: JSON.stringify({ rows: rows.map(p => [p.name, p.text]) }) }) : null;
+    const data = r ? await r.json() : { rows: [] };
+    if (r && !r.ok) throw new Error(data.error);
+    if (sheet === mine) { data.rows.forEach((v, i) => { rows[i].ok = v.ok; rows[i].note = v.text; }); light1(null); drawRows(); $("sheet").scrollIntoView({ block: "nearest" }); }
+  } catch (e) { $("sheetSum").textContent = "ตรวจค่าไม่ได้ ลองกดอีกครั้ง"; }
+  $("checkAll").disabled = false;
+};
+$("stage").onclick = e => {      // แตะกรอบในรูป ไปที่ช่องของตัวนั้น
+  if (!sheet) return;
+  const box = $("stage").getBoundingClientRect(), k = Math.min(box.width / sheet.w, box.height / sheet.h);
+  const x = (e.clientX - box.left - (box.width - sheet.w * k) / 2) / k / sheet.w, y = (e.clientY - box.top - (box.height - sheet.h * k) / 2) / k / sheet.h;
+  const size = p => (p.box[2] - p.box[0]) * (p.box[3] - p.box[1]);
+  let hit = sheet.parts.filter(p => p.name !== NONE && x >= p.box[0] && x <= p.box[2] && y >= p.box[1] && y <= p.box[3]).sort((a, b) => size(a) - size(b))[0];
+  if (!hit && x >= 0 && x <= 1 && y >= 0 && y <= 1) {      // แตะที่ว่าง = มีของตรงนี้แต่ AI ไม่เห็น เพิ่มเอง
+    const a = 0.04, b = a * sheet.w / sheet.h, p = { name: "", state: "unsure", conf: 0, thai: "", text: "", note: "", ok: false, no: 0, box: [Math.max(0, x - a), Math.max(0, y - b), Math.min(1, x + a), Math.min(1, y + b)] };
+    sheet.parts.push(p); p.no = numberOf(p); hit = p; $("checkAll").hidden = false; drawRows();
+  }
+  const row = hit && [...document.querySelectorAll(".row")].find(r => r.thing === hit);
+  if (row) { (row.querySelector("input") || row.querySelector("select")).focus(); row.scrollIntoView({ block: "nearest" }); }
+};
+function liveAgain() { if (stream) { photo.hidden = true; video.hidden = false; } $("freeze").textContent = "หยุดภาพแล้วกรอกค่า"; $("freeze").disabled = false; }
+$("freeze").onclick = async () => {
+  if (!stream || !video.videoWidth) return;
+  if (!photo.hidden) { liveAgain(); closeSheet(); clear(); return loop(++round); }
+  const id = ++round, w = video.videoWidth, h = video.videoHeight;
+  $("freeze").disabled = true; clear(); $("status").textContent = "กำลังดูทีละชิ้น รอสักครู่";
+  try {
+    photo.src = URL.createObjectURL(await cutImage(video, 0, 0, w, h, 1920)); await photo.decode();
+    if (id !== round) return;
+    photo.hidden = false; video.hidden = true;
+    const data = await ask(photo, w, h, null, null, true, true);
+    if (id !== round) return;
+    newPart(); fillSheet(data.parts, w, h); $("speed").textContent = `AI ใช้ ${data.ms} ms`;
+    $("status").textContent = `เจอ ${data.parts.length} ชิ้น`; $("freeze").textContent = "ดูสดต่อ"; $("freeze").disabled = false;
+  } catch (e) { if (id === round) { liveAgain(); $("status").textContent = "หยุดภาพไม่ได้ ลองใหม่อีกครั้ง"; loop(++round); } }
+};
+addEventListener("resize", redraw);
 $("size").oninput = e => { aimSize = e.target.value / 100; $("sizeText").textContent = e.target.value + "%"; };
 $("size").onchange = () => { if (stream) loop(++round); };     // ปล่อยแถบแล้ว เริ่มตัวตรวจใหม่
 $("cams").onchange = e => start(e.target.value);
@@ -462,9 +605,9 @@ $("file").onchange = async e => {
   photo.src = URL.createObjectURL(f); $("status").textContent = "กำลังซูมดูทีละชิ้น รอสักครู่";
   try {
     await photo.decode(); photo.hidden = false; $("hint").hidden = true;
-    const w = photo.naturalWidth, h = photo.naturalHeight, data = await ask(photo, w, h, null, null, true);
+    const w = photo.naturalWidth, h = photo.naturalHeight, data = await ask(photo, w, h, null, null, true, true);
     if (id !== round) return;
-    show(data.parts, w, h); askOne(data.parts);
+    newPart(); fillSheet(data.parts, w, h);
     $("status").textContent = data.parts.length ? `เจอ ${data.parts.length} ชิ้น` : "ไม่เจออุปกรณ์ ลองถ่ายให้ใกล้ขึ้น"; $("speed").textContent = `AI ใช้ ${data.ms} ms`;
   } catch (err) { if (id === round) $("status").textContent = "เปิดรูปนี้ไม่ได้"; }
 };

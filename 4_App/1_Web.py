@@ -27,6 +27,7 @@ import bands
 import chat
 import checker
 import detector
+import each
 import fill
 import ohm
 import parts
@@ -148,7 +149,7 @@ class Web(BaseHTTPRequestHandler):
     def do_POST(self):
         size = int(self.headers.get("Content-Length") or 0)
         # X-Camera กันเว็บอื่นแอบส่งภาพเข้ามา
-        if self.path not in ("/detect", "/chat", "/save") or self.headers.get("X-Camera") != "1":
+        if self.path not in ("/detect", "/chat", "/save", "/values") or self.headers.get("X-Camera") != "1":
             self.close_connection = True
             return self.reply(404, {"error": "ไม่มีหน้านี้"})
         if not 0 < size <= MAX_IMAGE:
@@ -160,6 +161,11 @@ class Web(BaseHTTPRequestHandler):
                 return self.reply(200, answer(json.loads(body)))
             except (ValueError, KeyError, TypeError, AttributeError):
                 return self.reply(400, {"error": "อ่านคำถามไม่ได้"})
+        if self.path == "/values":       # กรอกค่าทีเดียวทุกตัว
+            try:
+                return self.reply(200, {"rows": each.read_all(json.loads(body)["rows"])})
+            except (ValueError, KeyError, TypeError, AttributeError):
+                return self.reply(400, {"error": "อ่านค่าที่กรอกไม่ได้"})
         image = detector.read_image(body)
         if image is None:
             return self.reply(400, {"error": "เปิดภาพนี้ไม่ได้"})
@@ -184,6 +190,10 @@ class Web(BaseHTTPRequestHandler):
         camera = (self.headers.get("X-Live") or "")[:40]
         text, sure = read_ohm(camera, image, seen)
         result = check(camera, [{**p, "box": move_box(p["box"], zoom)} for p in seen], close or many)
+        if self.headers.get("X-Fill") == "1":        # รูปนิ่ง อ่านสีของ R ทุกตัวไว้ให้คนเทียบ
+            for p in result:
+                if p["name"] == "Resistor" and p["state"] == "sure" and bands.model is not None:
+                    p["read"] = detector.in_order(bands.once, image, p["box"])
         self.reply(200, {"parts": result, "ms": used, "problem": detector.problem(image), "light": detector.middle_light(image), "cut": cut, "ohm": text, "ohm_sure": sure})
 
     def log_message(self, *args):
