@@ -1,0 +1,462 @@
+{
+ "LF353": {
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lf353.pdf",
+  "pins": {
+   "1": "1OUT",
+   "2": "1IN-",
+   "3": "1IN+",
+   "4": "VCC-",
+   "5": "2IN+",
+   "6": "2IN-",
+   "7": "2OUT",
+   "8": "VCC+"
+  },
+  "package": "DIP-8"
+ },
+ "LM2940-5.0": {
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm2940c.pdf",
+  "pins": {
+   "1": "IN",
+   "2": "GND",
+   "3": "OUT"
+  },
+  "package": "TO-220"
+ },
+ "TIP31C": {
+  "datasheet": "https://www.onsemi.com/pub/Collateral/TIP31A-D.PDF",
+  "pins": {
+   "1": "Base",
+   "2": "Collector",
+   "3": "Emitter"
+  },
+  "package": "TO-220"
+ },
+ "IRF520": {
+  "datasheet": "https://www.vishay.com/docs/91017/irf520.pdf",
+  "pins": {
+   "1": "Gate",
+   "2": "Drain",
+   "3": "Source"
+  },
+  "package": "TO-220AB"
+ },
+ "IRF640N": {
+  "datasheet": "https://www.infineon.com/dgdl/irf640npbf.pdf?fileId=5546d462533600a4015355e7e1a119dc",
+  "pins": {
+   "1": "Gate",
+   "2": "Drain",
+   "3": "Source"
+  },
+  "package": "TO-220AB"
+ },
+ "IRFZ44N": {
+  "datasheet": "https://www.infineon.com/dgdl/irfz44n.pdf?fileId=5546d462533600a40153563b3575220b",
+  "pins": {
+   "1": "Gate",
+   "2": "Drain",
+   "3": "Source"
+  },
+  "package": "TO-220"
+ },
+ "IRF840": {
+  "datasheet": "https://www.vishay.com/docs/91070/91070.pdf",
+  "pins": {
+   "1": "Gate",
+   "2": "Drain",
+   "3": "Source"
+  },
+  "package": "TO-220AB"
+ },
+ "1N5399": {
+  "datasheet": "https://www.vishay.com/docs/88514/1n5391.pdf",
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  },
+  "package": ""
+ },
+ "UF4007": {
+  "datasheet": "https://www.vishay.com/docs/88755/uf4001.pdf",
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  },
+  "package": ""
+ },
+ "FR107": {
+  "datasheet": "https://www.diodes.com/assets/Datasheets/ds26001.pdf",
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  },
+  "package": ""
+ },
+ "ADC0804": {
+  "datasheet": "https://www.ti.com/lit/ds/symlink/adc0804-n.pdf",
+  "pins": {
+   "1": "CS",
+   "2": "RD",
+   "3": "WR",
+   "4": "CLK_IN",
+   "5": "INTR",
+   "6": "VIN(+)",
+   "7": "VIN(-)",
+   "8": "A_GND",
+   "9": "VREF/2",
+   "10": "D_GND",
+   "11": "DB7",
+   "12": "DB6",
+   "13": "DB5",
+   "14": "DB4",
+   "15": "DB3",
+   "16": "DB2",
+   "17": "DB1",
+   "18": "DB0",
+   "19": "CLK_R",
+   "20": "VCC"
+  },
+  "package": "DIP-20"
+ },
+ "CD4026": {
+  "datasheet": "https://www.ti.com/lit/ds/symlink/cd4026b.pdf",
+  "pins": {
+   "1": "CLOCK",
+   "2": "CLOCK_INHIBIT",
+   "3": "DISPLAY_ENABLE_IN",
+   "4": "DISPLAY_ENABLE_OUT",
+   "5": "CARRY_OUT",
+   "6": "f",
+   "7": "g",
+   "8": "VSS",
+   "9": "d",
+   "10": "a",
+   "11": "e",
+   "12": "b",
+   "13": "c",
+   "14": "UNGATED_C_OUT",
+   "15": "RESET",
+   "16": "VDD"
+  },
+  "package": "DIP-16"
+ },
+ "TIP32C": {
+  "datasheet": "https://www.onsemi.com/pub/Collateral/TIP31A-D.PDF",
+  "pins": {
+   "1": "Base",
+   "2": "Collector",
+   "3": "Emitter"
+  },
+  "package": "TO-220"
+ },
+ "74HC04": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc04.pdf"
+ },
+ "74HC164": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc164.pdf"
+ },
+ "74HC165": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf"
+ },
+ "74HC193": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc193.pdf"
+ },
+ "74HC244": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc244.pdf"
+ },
+ "74HC273": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc273.pdf"
+ },
+ "74HC85": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd74hc85.pdf"
+ },
+ "74HC107": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd74hc107.pdf"
+ },
+ "74HC125": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc125.pdf"
+ },
+ "74HC161": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd74hc161.pdf"
+ },
+ "74HC73": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd74hc73.pdf"
+ },
+ "74LS48": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74ls47.pdf"
+ },
+ "PCF8574": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/pcf8574.pdf"
+ },
+ "78L05": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/ua78l05.pdf"
+ },
+ "78L12": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/ua78l05.pdf"
+ },
+ "LF356": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/lf356-n.pdf"
+ },
+ "ULN2803": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/uln2803a.pdf"
+ },
+ "MC34063": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/mc34063a.pdf"
+ },
+ "NE5534": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/ne5534.pdf"
+ },
+ "L293D": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/l293d.pdf"
+ },
+ "TIC106": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/tic106.pdf"
+ },
+ "74LS83": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn54ls83a.pdf"
+ },
+ "74LS76": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn54ls76a.pdf"
+ },
+ "CD4001": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4001b.pdf"
+ },
+ "CD4011": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4011b.pdf"
+ },
+ "CD4013": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4013b.pdf"
+ },
+ "CD4017": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4017b.pdf"
+ },
+ "CD4020": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4020b.pdf"
+ },
+ "CD4027": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4027b.pdf"
+ },
+ "CD4040": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4040b.pdf"
+ },
+ "CD4046": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4046b.pdf"
+ },
+ "CD4050": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4050b.pdf"
+ },
+ "CD4051": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4051b.pdf"
+ },
+ "CD4052": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4052b.pdf"
+ },
+ "CD4053": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4053b.pdf"
+ },
+ "CD4060": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4060b.pdf"
+ },
+ "CD4066": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4066b.pdf",
+  "pins": {
+   "1": "ช่องสัญญาณ (ตัวที่ 1)",
+   "2": "ช่องสัญญาณ (ตัวที่ 1)",
+   "13": "ขาสั่งเปิดปิด (ตัวที่ 1)",
+   "4": "ช่องสัญญาณ (ตัวที่ 2)",
+   "3": "ช่องสัญญาณ (ตัวที่ 2)",
+   "5": "ขาสั่งเปิดปิด (ตัวที่ 2)",
+   "8": "ช่องสัญญาณ (ตัวที่ 3)",
+   "9": "ช่องสัญญาณ (ตัวที่ 3)",
+   "6": "ขาสั่งเปิดปิด (ตัวที่ 3)",
+   "11": "ช่องสัญญาณ (ตัวที่ 4)",
+   "10": "ช่องสัญญาณ (ตัวที่ 4)",
+   "12": "ขาสั่งเปิดปิด (ตัวที่ 4)",
+   "7": "VSS",
+   "14": "VDD"
+  }
+ },
+ "CD4070": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4070b.pdf"
+ },
+ "CD4071": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4071b.pdf"
+ },
+ "CD4081": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4081b.pdf"
+ },
+ "CD4093": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4093b.pdf"
+ },
+ "CD4511": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4511b.pdf"
+ },
+ "CD4049": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4049ub.pdf"
+ },
+ "CD4069": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/cd4069ub.pdf"
+ },
+ "1N4148": {
+  "datasheet_2": "https://www.vishay.com/docs/81857/1n4148.pdf",
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "IRF540N": {
+  "datasheet_2": "https://www.infineon.com/dgdl/irf540n.pdf?fileId=5546d462533600a4015355e39f0d19a1"
+ },
+ "IRLZ44N": {
+  "datasheet_2": "https://www.infineon.com/dgdl/irlz44n.pdf?fileId=5546d462533600a40153567217c32725"
+ },
+ "MOC3021": {
+  "pins": {
+   "1": "Anode",
+   "2": "Cathode",
+   "3": "NC",
+   "4": "MAIN_TERM",
+   "5": "NC",
+   "6": "MAIN_TERM"
+  }
+ },
+ "MOC3041": {
+  "pins": {
+   "1": "Anode",
+   "2": "Cathode",
+   "3": "NC",
+   "4": "MAIN_TERM",
+   "5": "NC",
+   "6": "MAIN_TERM"
+  }
+ },
+ "1N4001": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N4004": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N4007": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N5408": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N5817": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N5819": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N5822": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N4728A": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N4733A": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N4735A": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N4739A": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "1N4742A": {
+  "pins": {
+   "ขีดบนตัว": "ขั้วลบ (แคโทด)",
+   "อีกด้าน": "ขั้วบวก (แอโนด)"
+  }
+ },
+ "74HC74": {
+  "datasheet_2": "https://www.ti.com/lit/ds/symlink/sn74hc74.pdf"
+ },
+ "4N25": {
+  "pins": {
+   "1": "Anode",
+   "2": "Cathode",
+   "3": "NC",
+   "4": "Emitter",
+   "5": "Collector",
+   "6": "Base"
+  }
+ },
+ "4N35": {
+  "pins": {
+   "1": "Anode",
+   "2": "Cathode",
+   "3": "NC",
+   "4": "Emitter",
+   "5": "Collector",
+   "6": "Base"
+  }
+ },
+ "PC817": {
+  "pins": {
+   "1": "Anode",
+   "2": "Cathode",
+   "3": "Emitter",
+   "4": "Collector"
+  }
+ },
+ "W10M": {
+  "pins": {
+   "1": "+",
+   "2": "ไฟสลับเข้า",
+   "3": "-",
+   "4": "ไฟสลับเข้า"
+  }
+ },
+ "HC-SR04": {
+  "datasheet": "https://www-users.cs.york.ac.uk/~mjf/roach/Datasheets/HCSR04_Manual.pdf",
+  "pins": {
+   "VCC": "ไฟเลี้ยง 5V",
+   "Trig": "สั่งวัด",
+   "Echo": "ขาออก",
+   "GND": "กราวด์"
+  },
+  "package": "โมดูล"
+ },
+ "HC-SR501": {
+  "datasheet": "https://courses.ece.cornell.edu/ece5990/ECE5725_Spring2020_Projects/May_15_Demo/Smart%20Lock/W_pp445_yl656/datasheet/31227sc.pdf",
+  "pins": {
+   "VCC": "ไฟเลี้ยง 5-20V",
+   "OUT": "ขาออก",
+   "GND": "กราวด์"
+  },
+  "package": "โมดูล"
+ }
+}

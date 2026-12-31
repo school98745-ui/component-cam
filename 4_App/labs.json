@@ -1,0 +1,207 @@
+{
+ "ไดโอดบริดจ์ แปลงไฟสลับเป็นไฟตรง": {
+  "parts": {
+   "Diode": 4,
+   "Capacitor-10mf": 1,
+   "Resistor": 1,
+   "LED-Light": 1,
+   "Breadboard": 1
+  },
+  "values": [
+   "ไดโอด 1N4007 4 ตัว",
+   "ตัวเก็บประจุ 470 µF ทนแรงดัน 25V ขึ้นไป",
+   "ตัวต้านทาน 1 kΩ (ต่อกับ LED)"
+  ],
+  "also": [
+   "หม้อแปลงไฟสลับ 12V",
+   "สายไฟ"
+  ],
+  "source": "https://www.build-electronic-circuits.com/power-supply-circuit/",
+  "note": "เอาเฉพาะส่วนบริดจ์จากต้นทาง แล้วเพิ่ม LED กับตัวต้านทานไว้ดูผล",
+  "how": "ไดโอด 4 ตัวผลัดกันนำกระแสทีละคู่ ไฟสลับจึงออกมาทางเดียว ตัวเก็บประจุช่วยให้แรงดันเรียบขึ้น LED ติดเมื่อมีไฟออก"
+ },
+ "Power supply 5V (7805)": {
+  "parts": {
+   "Diode": 4,
+   "Capacitor-10mf": 2,
+   "Breadboard": 1
+  },
+  "values": [
+   "ไดโอด 1N4007 4 ตัว",
+   "ตัวเก็บประจุ 470 µF ทนแรงดัน 25V ขึ้นไป 1 ตัว",
+   "ตัวเก็บประจุ 1 µF 1 ตัว"
+  ],
+  "also": [
+   "ไอซี LM7805",
+   "หม้อแปลงไฟสลับ 12V",
+   "สายไฟ"
+  ],
+  "source": "https://www.build-electronic-circuits.com/power-supply-circuit/",
+  "how": "หม้อแปลงลดไฟ บริดจ์ไดโอดแปลงเป็นไฟตรง ตัวเก็บประจุทำให้เรียบ แล้ว LM7805 คุมให้เหลือ 5V คงที่"
+ },
+ "Power supply ปรับแรงดันได้ (LM317)": {
+  "parts": {
+   "Resistor": 1,
+   "Taper-Potentiometer": 1,
+   "Low-Voltage-Ceramic-Capacitor": 1,
+   "Capacitor-10mf": 1,
+   "Breadboard": 1
+  },
+  "values": [
+   "ตัวต้านทาน 240 Ω",
+   "โพเทนชิโอมิเตอร์ 5 kΩ",
+   "ตัวเก็บประจุ 0.1 µF (ขาเข้า)",
+   "ตัวเก็บประจุ 1 µF (ขาออก)"
+  ],
+  "also": [
+   "ไอซี LM317",
+   "แหล่งจ่ายไฟตรง 12V",
+   "สายไฟ"
+  ],
+  "source": "https://www.ti.com/lit/ds/symlink/lm317.pdf",
+  "how": "LM317 คุมแรงดันออกตามอัตราส่วนของตัวต้านทานกับโพเทนชิโอมิเตอร์ หมุนโพเทนชิโอมิเตอร์แล้วแรงดันออกจะเปลี่ยน"
+ },
+ "NE555 ไฟกะพริบ": {
+  "parts": {
+   "IC-Chip": 1,
+   "Resistor": 3,
+   "Capacitor-10mf": 1,
+   "Low-Voltage-Ceramic-Capacitor": 1,
+   "LED-Light": 1,
+   "9-Volt-Battery": 1,
+   "Breadboard": 1
+  },
+  "values": [
+   "ไอซี NE555",
+   "ตัวต้านทาน 1 kΩ 3 ตัว",
+   "ตัวเก็บประจุ 1000 µF 1 ตัว",
+   "ตัวเก็บประจุ 10 nF 1 ตัว"
+  ],
+  "also": [
+   "สายไฟ"
+  ],
+  "source": "https://www.build-electronic-circuits.com/555-timer/",
+  "how": "ตัวเก็บประจุค่อยๆ ชาร์จและคายประจุผ่านตัวต้านทาน NE555 ดูแรงดันนี้แล้วสลับขาออกเปิดปิด LED จึงกะพริบราว 2 วินาทีต่อรอบ"
+ },
+ "NE555 คุมบัซเซอร์ร้องเป็นจังหวะ": {
+  "parts": {
+   "IC-Chip": 1,
+   "Resistor": 2,
+   "Capacitor-10mf": 1,
+   "Low-Voltage-Ceramic-Capacitor": 1,
+   "Buzzer": 1,
+   "9-Volt-Battery": 1,
+   "Breadboard": 1
+  },
+  "values": [
+   "ไอซี NE555",
+   "ตัวต้านทาน 1 kΩ 2 ตัว",
+   "ตัวเก็บประจุ 1000 µF 1 ตัว",
+   "ตัวเก็บประจุ 10 nF 1 ตัว",
+   "บัซเซอร์แบบ active ที่รับไฟ 9V ได้"
+  ],
+  "also": [
+   "สายไฟ"
+  ],
+  "source": "https://www.build-electronic-circuits.com/555-timer/",
+  "note": "ดัดแปลงจากวงจรไฟกะพริบ เปลี่ยน LED เป็นบัซเซอร์",
+  "how": "เหมือนวงจรไฟกะพริบ แต่ขาออกไปเปิดปิดบัซเซอร์แทน จึงร้องเป็นจังหวะ เปลี่ยนตัวเก็บประจุให้เล็กลงจะร้องถี่ขึ้น"
+ },
+ "NE555 ทำเสียงออกลำโพง": {
+  "parts": {
+   "IC-Chip": 1,
+   "Taper-Potentiometer": 1,
+   "Resistor": 2,
+   "Capacitor-10mf": 3,
+   "Low-Voltage-Ceramic-Capacitor": 1,
+   "9-Volt-Battery": 1,
+   "Breadboard": 1
+  },
+  "values": [
+   "ไอซี NE555",
+   "ตัวต้านทานปรับค่าได้ 1 kΩ",
+   "ตัวต้านทาน 15 kΩ และ 5.6 kΩ",
+   "ตัวเก็บประจุ 10 µF 1 ตัว และ 100 µF 2 ตัว",
+   "ตัวเก็บประจุ 0.1 µF 1 ตัว"
+  ],
+  "also": [
+   "ลำโพง 8 Ω",
+   "สายไฟ"
+  ],
+  "source": "https://www.circuits-diy.com/simple-buzzer-circuit-with-ne555-ic/",
+  "how": "NE555 สลับขาออกเร็วมากจนลำโพงสั่นเป็นเสียง หมุนตัวต้านทานปรับค่าได้แล้วเสียงสูงต่ำเปลี่ยน"
+ },
+ "NE555 หรี่ไฟ LED ปรับได้": {
+  "parts": {
+   "IC-Chip": 1,
+   "BJT-Transistor": 1,
+   "Taper-Potentiometer": 1,
+   "Resistor": 2,
+   "Low-Voltage-Ceramic-Capacitor": 2,
+   "Diode": 2,
+   "Breadboard": 1
+  },
+  "values": [
+   "ไอซี NE555",
+   "มอสเฟต IRFZ44N",
+   "โพเทนชิโอมิเตอร์ 50 kΩ",
+   "ตัวต้านทาน 1 kΩ 2 ตัว",
+   "ตัวเก็บประจุ 0.1 µF 2 ตัว",
+   "ไดโอด 1N4007 2 ตัว"
+  ],
+  "also": [
+   "ไฟ LED เส้น 12V",
+   "แหล่งจ่ายไฟตรง 12V",
+   "สายไฟ"
+  ],
+  "source": "https://how2electronics.com/light-dimmer-circuit-using-555-timer-ic-mosfet/",
+  "note": "หน้าต้นทางมีผู้อ่านคนหนึ่งบอกว่าต่อแล้วไม่ทำงาน ควรลองบนเบรดบอร์ดก่อน",
+  "how": "NE555 เปิดปิดมอสเฟตเร็วมากจนตามองไม่ทัน (PWM) หมุนโพเทนชิโอมิเตอร์เพื่อเปลี่ยนช่วงเวลาที่เปิด ไฟจึงสว่างหรือหรี่"
+ },
+ "LM386 ขยายเสียงออกลำโพง": {
+  "parts": {
+   "IC-Chip": 1,
+   "Taper-Potentiometer": 1,
+   "Capacitor-10mf": 1,
+   "Low-Voltage-Ceramic-Capacitor": 1,
+   "Resistor": 1,
+   "9-Volt-Battery": 1,
+   "Breadboard": 1
+  },
+  "values": [
+   "ไอซี LM386",
+   "โพเทนชิโอมิเตอร์ 10 kΩ",
+   "ตัวเก็บประจุ 220 µF (ในดาต้าชีตใช้ 250 µF)",
+   "ตัวเก็บประจุ 0.047 µF (ในดาต้าชีตใช้ 0.05 µF)",
+   "ตัวต้านทาน 10 Ω"
+  ],
+  "also": [
+   "ลำโพง 8 Ω",
+   "สายสัญญาณเสียงเข้า",
+   "สายไฟ"
+  ],
+  "source": "https://www.ti.com/lit/ds/symlink/lm386.pdf",
+  "how": "เสียงเข้าผ่านโพเทนชิโอมิเตอร์เพื่อปรับความดัง LM386 ขยายสัญญาณ 20 เท่า แล้วส่งผ่านตัวเก็บประจุไปลำโพง"
+ },
+ "LDR ไฟติดเมื่อมีแสง": {
+  "parts": {
+   "LDR-Sensor": 1,
+   "BJT-Transistor": 1,
+   "Taper-Potentiometer": 1,
+   "Resistor": 1,
+   "LED-Light": 1,
+   "9-Volt-Battery": 1,
+   "Breadboard": 1
+  },
+  "values": [
+   "ทรานซิสเตอร์ NPN เช่น BC547",
+   "โพเทนชิโอมิเตอร์ 100 kΩ",
+   "ตัวต้านทาน 390 Ω (ต่อกับ LED)"
+  ],
+  "also": [
+   "สายไฟ"
+  ],
+  "source": "https://www.build-electronic-circuits.com/ldr-circuit-diagram/",
+  "how": "เมื่อมีแสง ความต้านทานของ LDR ลดลง กระแสไหลเข้าเบสของทรานซิสเตอร์ LED จึงติด หมุนโพเทนชิโอมิเตอร์เพื่อปรับความไวแสง"
+ }
+}
