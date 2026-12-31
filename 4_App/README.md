@@ -59,6 +59,7 @@
 | `close_hand.pt` `close_hand2.pt` | กรอบเล็ง ของทั่วไป (รอบ 3 กับรอบ 4) | `2_Train/3_Train_Close.py` |
 | `close_new.pt` | เชื่อเฉพาะ R ปรับค่าได้กับ LDR (รอบ 7) | `2_Train/3_Train_Close.py` |
 | `close_cd.pt` | เชื่อเฉพาะตัวเก็บประจุ ไดโอด และ DHT (รอบ 6) | `2_Train/3_Train_Close.py` |
+| `close_small.pt` | แทน `close_cd.pt` เฉพาะของชิ้นเล็กในโหมดดูทั้งภาพ (รอบ 8) | `2_Train/3_Train_Close.py` |
 | `bands.pt` | อ่านแถบสี R | `2_Train/4_Train_Bands.py` เริ่มจาก YOLO26n ธรรมดา |
 
 ## ไม่มั่นใจให้ถาม ไม่เดา

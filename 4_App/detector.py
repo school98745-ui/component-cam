@@ -6,6 +6,7 @@
     CLOSE_FILES ดูของที่ถือใกล้กล้องในกรอบเล็ง 2 โมเดลช่วยกันดู ตัวละ 3 มุม แล้วเฉลี่ยคะแนน แม่นกว่าดูครั้งเดียว
     NEW_FILE    ผู้เชี่ยวชาญเฉพาะ R ปรับค่าได้กับ LDR ที่ 2 โมเดลแรกไม่เคยเห็นหลายแบบ ของอื่นไม่เชื่อตัวนี้
     CD_FILE     ผู้เชี่ยวชาญเฉพาะตัวเก็บประจุ ไดโอด และเซนเซอร์ความชื้น
+    SMALL_FILE  ใช้แทน CD_FILE เฉพาะของชิ้นเล็กในโหมดดูทั้งภาพ
 ค่าโอห์มอ่านโดย bands.py ส่วนเบอร์ไอซียังอ่านไม่ได้ แชทจะขอให้คนพิมพ์
 """
 import time
@@ -32,6 +33,7 @@ NEW_FILE = "models/close_new.pt"           # รอบ 7
 NEW_KINDS = {"Taper-Potentiometer", "Trimmer-Potentiometer", "LDR-Sensor"}
 NEW_SURE = 0.55         # ผู้เชี่ยวชาญต้องได้เท่านี้ถึงจะมั่นใจ เลือกจากชุด val
 CD_FILE = "models/close_cd.pt"             # รอบ 6
+SMALL_FILE = "models/close_small.pt"       # รอบ 8 สอนด้วยของเล็กวางบนโต๊ะ ของใหญ่หรือถือใกล้กล้องใช้รอบ 6 ดีกว่า
 CD_KINDS = {"Capacitor-10mf", "Low-Voltage-Ceramic-Capacitor", "Film-Capacitor", "Diode", "Humidity-Sensor"}
 CD_SURE = 0.50
 AGREE = 0.80            # 2 โมเดลแรกกับผู้เชี่ยวชาญตอบเหมือนกัน คะแนนรวมถึงเท่านี้ถือว่ามั่นใจ
@@ -133,6 +135,7 @@ model = YOLO(MODEL_FILE)
 close_models = [YOLO(f) for f in CLOSE_FILES]
 new_model = YOLO(NEW_FILE)
 cd_model = YOLO(CD_FILE)
+small_model = YOLO(SMALL_FILE)
 one_worker = ThreadPoolExecutor(1)      # ให้โมเดลทำงานในเธรดเดียวตลอด ดูทีละภาพ และเร็วกว่าเปลี่ยนเธรดทุกภาพ
 
 
@@ -191,7 +194,7 @@ def in_order(work, *args):
     return one_worker.submit(work, *args).result()
 
 
-def look_close(image):
+def look_close(image, small=False):
     """ทุกโมเดลดูภาพเดียวกันหลายมุม แล้วรวมผล"""
     H, W = image.shape[:2]
     pictures = []
@@ -201,7 +204,7 @@ def look_close(image):
     table = (255 * (np.arange(256) / 255) ** BRIGHTER).astype(np.uint8)
     bright = [cv2.LUT(p, table) for p in pictures] if back_light(image) else pictures
     parts = vote([(use, view, picture) for use, some in zip(close_models, (pictures, bright)) for view, picture in zip(VIEWS, some)], CLOSE_CONF)
-    pots, caps = [vote([(use, VIEWS[0], pictures[0]), (use, VIEWS[2], bright[2])], CLOSE_CONF) for use in (new_model, cd_model)]
+    pots, caps = [vote([(use, VIEWS[0], pictures[0]), (use, VIEWS[2], bright[2])], CLOSE_CONF) for use in (new_model, small_model if small else cd_model)]
     return find_resistor(image, ask_expert(parts, pots, caps))
 
 
@@ -315,9 +318,10 @@ def look_near(image, spot):
     """ขยายดูรอบจุดเดียว คืนของที่อยู่ตรงจุดนั้น"""
     H, W = image.shape[:2]
     x1, y1, x2, y2 = spot[0] * W, spot[1] * H, spot[2] * W, spot[3] * H
+    small = MANY_WIDE * max(x2 - x1, y2 - y1) < min(H, W)
     size = int(min(max(MANY_WIDE * max(x2 - x1, y2 - y1), 0.12 * min(H, W)), H, W))
     x, y = [int(max(0, min(long - size, middle - size / 2))) for long, middle in ((W, (x1 + x2) / 2), (H, (y1 + y2) / 2))]
-    parts = [{**p, "box": [round(((y if i % 2 else x) + v * size) / (H if i % 2 else W), 4) for i, v in enumerate(p["box"])]} for p in look_close(image[y:y + size, x:x + size])]
+    parts = [{**p, "box": [round(((y if i % 2 else x) + v * size) / (H if i % 2 else W), 4) for i, v in enumerate(p["box"])]} for p in look_close(image[y:y + size, x:x + size], small)]
     return [p for p in parts if overlap(p["box"], spot) > 0.2]
 
 
