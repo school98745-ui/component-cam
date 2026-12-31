@@ -171,15 +171,15 @@ let labs = {}, thai = {}, asks = {}, same = {}, found = {};     // found = เ�
 const LOOK = { sure: ["#4fd1b5"], unsure: ["#ff9d4d", "ไม่มั่นใจ", "ไม่มั่นใจว่าเป็นอะไร", "ลองหมุนช้าๆ ให้เห็นทั้งตัว"], looking: ["#a5c3c3", "กำลังดู", "กำลังดู", "ถือนิ่งๆ สักครู่"] };
 
 // ส่งภาพให้ AI ดู แล้วได้รายการของที่เจอกลับมา
-function cutImage(source, x, y, sw, sh) {
-  const c = document.createElement("canvas"), k = Math.min(1, SEND_WIDTH / sw);
+function cutImage(source, x, y, sw, sh, width = SEND_WIDTH) {
+  const c = document.createElement("canvas"), k = Math.min(1, width / sw);
   c.width = Math.round(sw * k); c.height = Math.round(sh * k);
   c.getContext("2d").drawImage(source, x, y, sw, sh, 0, 0, c.width, c.height);
   return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.9));
 }
-async function ask(source, w, h, camera, aim) {      // aim = กรอบเล็ง [x, y, ด้าน] ส่งเฉพาะในกรอบที่ซูมแล้ว
-  const crop = aim && zoomed(aim, w, h), blob = await (aim ? cutImage(source, crop[0], crop[1], crop[2], crop[2]) : cutImage(source, 0, 0, w, h));
-  const r = await fetch("/detect", { method: "POST", headers: { "X-Camera": "1", ...(camera ? { "X-Live": camera } : {}), ...(aim ? { "X-Close": "1", "X-Widest": crop[2] >= Math.min(w, h) - 1 || zoom >= ZOOM_MAX ? "1" : "0",
+async function ask(source, w, h, camera, aim, many) {      // aim = กรอบเล็ง [x, y, ด้าน] ส่งเฉพาะในกรอบที่ซูมแล้ว
+  const crop = aim && zoomed(aim, w, h), blob = await (aim ? cutImage(source, crop[0], crop[1], crop[2], crop[2]) : cutImage(source, 0, 0, w, h, many ? 1920 : SEND_WIDTH));
+  const r = await fetch("/detect", { method: "POST", headers: { "X-Camera": "1", ...(camera ? { "X-Live": camera } : {}), ...(many ? { "X-Many": "1" } : {}), ...(aim ? { "X-Close": "1", "X-Widest": crop[2] >= Math.min(w, h) - 1 || zoom >= ZOOM_MAX ? "1" : "0",
     "X-Zoom": [(crop[0] - aim[0]) / aim[2], (crop[1] - aim[1]) / aim[2], crop[2] / aim[2]].map(v => v.toFixed(4)).join() } : {}) }, body: blob });
   const data = await r.json();
   if (!r.ok) throw new Error(data.error || "AI ตอบไม่ได้");
@@ -286,6 +286,7 @@ function askPart() {
   asked.push(topic); last = ""; const box = say(text);
   if (topic === "unsure") pickKind(box); else if (topic === "Resistor") pickColor(box);
 }
+function askOne(parts) { newPart(); if (parts.length === 1) { heldFrom = Date.now() - ASK_WAIT - 1; askPart(); } }      // ภาพนิ่งมีชิ้นเดียว ถามได้เลย
 function clear() { show([], 1, 1); showOhm("", false); times = []; $("speed").textContent = ""; }
 
 function stop() {
@@ -314,14 +315,14 @@ async function loop(id) {
     if (document.hidden || !video.videoWidth) { await new Promise(r => setTimeout(r, 200)); continue; }
     try {
       const w = video.videoWidth, h = video.videoHeight, aim = findAim(video, w, h);
-      const data = await ask(video, w, h, camera, aim);
+      const data = aim ? await ask(video, w, h, camera, aim) : await ask(video, w, h, null, null, true);      // ดูทั้งภาพ: โปรแกรมขยายดูทีละชิ้นเอง
       if (id !== round) return;
       show(data.parts, w, h, aim); showOhm(data.ohm, data.ohm_sure); askPart(); moreLight(aim ? data.problem : "", data.light);
       times.push(performance.now()); times = times.slice(-15);
       const fps = times.length > 2 ? (times.length - 1) * 1000 / (times.at(-1) - times[0]) : 0;
       $("speed").textContent = `AI ใช้ ${data.ms} ms ต่อภาพ` + (fps ? ` · ราว ${fps.toFixed(1)} ภาพต่อวินาที` : "");
       const sure = data.parts.some(p => p.state === "sure");       // ยังไม่มั่นใจ บอกสาเหตุที่ภาพไม่ดีก่อน
-      $("status").textContent = !aim ? "กำลังดูสด" : sure ? "เจอแล้ว" : data.problem === "dark" ? "มืดไป เปิดไฟหรือหันเข้าหาแสง" : data.problem === "back" ? "ย้อนแสง หันหน้าเข้าหาไฟหรือหน้าต่าง" : data.problem === "blur" ? "เบลอ ลองถอยห่างกล้องอีกนิดแล้วถือนิ่งๆ" : data.cut ? "ใกล้ไป เห็นไม่ครบตัว ถอยห่างอีกนิด"
+      $("status").textContent = !aim ? (data.parts.length ? `เจอ ${data.parts.length} ชิ้น วางนิ่งๆ จะแม่นขึ้น` : "ยังไม่เจอ วางของแยกกันบนพื้นเรียบ") : sure ? "เจอแล้ว" : data.problem === "dark" ? "มืดไป เปิดไฟหรือหันเข้าหาแสง" : data.problem === "back" ? "ย้อนแสง หันหน้าเข้าหาไฟหรือหน้าต่าง" : data.problem === "blur" ? "เบลอ ลองถอยห่างกล้องอีกนิดแล้วถือนิ่งๆ" : data.cut ? "ใกล้ไป เห็นไม่ครบตัว ถอยห่างอีกนิด"
         : data.parts.length ? "เจอแล้ว ถือนิ่งๆ สักครู่" : "ยกของเข้าในกรอบ ให้ใหญ่ราวครึ่งกรอบ";
     } catch (e) {
       if (id !== round) return;
@@ -458,13 +459,13 @@ $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
   stop(); const id = round;
-  photo.src = URL.createObjectURL(f); $("status").textContent = "กำลังดูรูป";
+  photo.src = URL.createObjectURL(f); $("status").textContent = "กำลังซูมดูทีละชิ้น รอสักครู่";
   try {
     await photo.decode(); photo.hidden = false; $("hint").hidden = true;
-    const w = photo.naturalWidth, h = photo.naturalHeight, data = await ask(photo, w, h);
+    const w = photo.naturalWidth, h = photo.naturalHeight, data = await ask(photo, w, h, null, null, true);
     if (id !== round) return;
-    show(data.parts, w, h);
-    $("status").textContent = "ดูรูปเสร็จแล้ว"; $("speed").textContent = `AI ใช้ ${data.ms} ms`;
+    show(data.parts, w, h); askOne(data.parts);
+    $("status").textContent = data.parts.length ? `เจอ ${data.parts.length} ชิ้น` : "ไม่เจออุปกรณ์ ลองถ่ายให้ใกล้ขึ้น"; $("speed").textContent = `AI ใช้ ${data.ms} ms`;
   } catch (err) { if (id === round) $("status").textContent = "เปิดรูปนี้ไม่ได้"; }
 };
 </script>

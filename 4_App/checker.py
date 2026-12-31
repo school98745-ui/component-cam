@@ -85,9 +85,9 @@ class Checker:
         return result
 
 
-def check_photo(parts):
+def check_photo(parts, need=SURE_CONF):
     """รูปนิ่งมีภาพเดียว โหวตไม่ได้ ใช้แค่เกณฑ์เปอร์เซ็นต์"""
-    return [{**p, "state": "sure" if p["conf"] >= SURE_CONF else "unsure"} for p in parts]
+    return [{**p, "state": "sure" if p["conf"] >= need else "unsure"} for p in parts]
 
 
 def load_labs():

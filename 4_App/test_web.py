@@ -29,6 +29,8 @@ tests = {
     "ผู้เชี่ยวชาญพูดเรื่องอื่น ไม่ฟัง": ([p["name"] for p in detector.ask_expert([part("Resistor", 0, 0, 1, 1)], [part("Diode", 0, 0, 1, 1)], [part("Taper-Potentiometer", 0, 0, 1, 1)])], ["Resistor"]),
     "ผู้เชี่ยวชาญ C มั่นใจ ใช้แทนคำตอบเดิม": ([p["name"] for p in detector.ask_expert([part("BJT-Transistor", 0, 0, 1, 1)], [], [part("Diode", 0, 0, 1, 1)])], ["Diode"]),
     "โมเดลเดิมมั่นใจ C และผู้เชี่ยวชาญไม่ค้าน": (detector.ask_expert([part("Capacitor-10mf", 0, 0, 1, 1)], [], [])[0]["conf"], 0.9),
+    "แบ่งช่องแล้วคลุมทั้งภาพ": (max(x + z for x, y, z in detector.slices(__import__("numpy").zeros((480, 640, 3)))), 640),
+    "กรอบเล็กอยู่ในกรอบใหญ่ นับเป็นชิ้นเดียว": (round(detector.inside([0, 0, 1, 1], [0.2, 0.2, 0.4, 0.4]), 2), 1.0),
     "ผู้เชี่ยวชาญ 2 ตัวขัดกัน ไม่มั่นใจ": (detector.ask_expert([], [part("LDR-Sensor", 0, 0, 1, 1)], [{**part("Diode", 0, 0, 1, 1), "conf": 0.46}])[0]["conf"] < detector.CLOSE_SURE, True),
 }
 bad = 0

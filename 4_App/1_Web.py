@@ -53,7 +53,7 @@ one_at_a_time = threading.Lock()
 def check(camera, seen, close=False):
     """ตรวจคำตอบ แล้วใส่ชื่อไทยให้หน้าเว็บ"""
     if not camera:
-        result = checker.check_photo(seen)
+        result = checker.check_photo(seen, detector.CLOSE_SURE if close else checker.SURE_CONF)
     else:
         with one_at_a_time:
             if camera not in cameras:
@@ -176,13 +176,14 @@ class Web(BaseHTTPRequestHandler):
             x, y, size = zoom
         except ValueError:
             return self.reply(400, {"error": "ขนาดกรอบไม่ถูก"})
-        seen, used = detector.find_parts(image, close)
+        many = self.headers.get("X-Many") == "1"      # ภาพนิ่ง ซูมดูทีละชิ้น
+        seen, used = detector.find_parts(image, close, many)
         cut = close and any(detector.cut_off(p) for p in seen)
         if cut and self.headers.get("X-Widest") != "1":     # ยังขยายกรอบได้อีก รอดูให้ครบตัวก่อน
             seen = [p for p in seen if not detector.cut_off(p)]
         camera = (self.headers.get("X-Live") or "")[:40]
         text, sure = read_ohm(camera, image, seen)
-        result = check(camera, [{**p, "box": move_box(p["box"], zoom)} for p in seen], close)
+        result = check(camera, [{**p, "box": move_box(p["box"], zoom)} for p in seen], close or many)
         self.reply(200, {"parts": result, "ms": used, "problem": detector.problem(image), "light": detector.middle_light(image), "cut": cut, "ohm": text, "ohm_sure": sure})
 
     def log_message(self, *args):
