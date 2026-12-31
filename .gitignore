@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+runs/
+results/
+Datasets/
+own_photos/
+*.zip
+*.log
+.env
+.claude/
+yolo26*.pt
